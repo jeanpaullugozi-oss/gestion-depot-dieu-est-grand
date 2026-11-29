@@ -92,10 +92,10 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 </select>
 <p>Prix unitaire : <strong id="salePrice">À configurer</strong></p>
 <p>Total : <strong id="saleTotal">0</strong></p>
+<p>Équivalent dans l'autre devise : <strong id="saleEquivalent">0</strong></p>
 <button class="primary" id="saveSale">Enregistrer la vente et préparer le reçu</button>
 </div>
 </section>
-
 <section id="supply">
 <div class="card">
 <h2>Approvisionnement du stock</h2>
@@ -240,10 +240,25 @@ updateSaleTotal();
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function price(){return data.settings[el("saleCurrency").value.toLowerCase()]}
 function updateSaleTotal(){
-let p=price(),q=Number(el("saleQty").value)||0,c=el("saleCurrency").value;
+let p=price();
+let q=Number(el("saleQty").value)||0;
+let c=el("saleCurrency").value;
+let rate=Number(data.settings.rate)||0;
+let total=p?p*q:0;
+
 el("salePrice").textContent=p?money(p,c):"À configurer dans Paramètres";
-el("saleTotal").textContent=p?money(p*q,c):"À configurer";
+el("saleTotal").textContent=p?money(total,c):"À configurer";
+
+if(!p){
+el("saleEquivalent").textContent="Prix non configuré";
+}else if(!rate){
+el("saleEquivalent").textContent="Configurez le taux USD/CDF";
+}else if(c==="USD"){
+el("saleEquivalent").textContent=money(total*rate,"CDF");
+}else{
+el("saleEquivalent").textContent=money(total/rate,"USD");
 }
+  }  
 el("saleCurrency").addEventListener("change",updateSaleTotal);
 el("saleQty").addEventListener("input",updateSaleTotal);
 
