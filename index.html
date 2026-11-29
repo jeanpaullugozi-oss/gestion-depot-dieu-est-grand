@@ -1,1 +1,350 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b35">
+<title>GESTION DE DÉPÔT</title>
+<style>
+:root{--green:#123b35;--gold:#d5a940;--bg:#f2f5f4;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#202a28}
+header{background:var(--green);color:white;padding:20px 15px;text-align:center}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;font-size:13px}
+nav{display:flex;overflow-x:auto;background:#fff;padding:8px;gap:6px;position:sticky;top:0;z-index:5;box-shadow:0 2px 5px #0001}
+nav button{border:0;background:#e8eeeb;padding:11px;border-radius:8px;white-space:nowrap;color:#123b35;font-weight:bold}
+nav button.active{background:var(--green);color:white}
+main{padding:14px;max-width:850px;margin:auto}
+section{display:none}
+section.active{display:block}
+.card{background:white;border-radius:12px;padding:15px;margin:10px 0;box-shadow:0 2px 8px #0000000c}
+h2{font-size:20px;color:var(--green);margin:5px 0 15px}
+h3{font-size:16px;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:white;padding:15px;border-radius:12px}
+.stat strong{display:block;font-size:20px;color:var(--green);margin-top:7px}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5d1;border-radius:8px;font-size:15px;background:white}
+button.primary{background:var(--green);color:white;border:0;padding:13px 17px;border-radius:8px;font-weight:bold;margin-top:13px;width:100%}
+button.secondary{background:#e7eee9;color:var(--green);border:0;padding:10px;border-radius:8px;margin:4px}
+button.danger{background:#a52e2e;color:white;border:0;padding:8px;border-radius:7px}
+small,.muted{color:#68736f}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 6px;border-bottom:1px solid #e4e9e6;text-align:left}
+.tablewrap{overflow-x:auto}
+.notice{background:#fff4d9;padding:12px;border-radius:8px;font-size:13px}
+footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
+.hidden{display:none}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media print{body{background:white}header,nav,main>section:not(#receipt),.no-print,footer{display:none!important}#receipt{display:block!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>GESTION DE DÉPÔT</h1>
+<p id="headDepot">Dépôt Dieu est grand</p>
+</header>
+
+<nav class="no-print">
+<button class="active" data-page="home">Accueil</button>
+<button data-page="sale">Vente</button>
+<button data-page="supply">Approvisionnement</button>
+<button data-page="expense">Dépenses</button>
+<button data-page="clients">Clients</button>
+<button data-page="history">Historique</button>
+<button data-page="reports">Rapports</button>
+<button data-page="settings">Paramètres</button>
+<button data-page="about">À propos</button>
+</nav>
+
+<main>
+<section id="home" class="active">
+<h2>Tableau de bord</h2>
+<div class="grid">
+<div class="stat">Stock disponible<strong id="stockStat">0 bidon</strong></div>
+<div class="stat">Ventes aujourd'hui<strong id="salesStat">0</strong></div>
+<div class="stat">Recettes aujourd'hui<strong id="incomeStat">0</strong></div>
+<div class="stat">Dépenses aujourd'hui<strong id="expenseStat">0</strong></div>
+</div>
+<div class="card">
+<h3>Informations du dépôt</h3>
+<p id="depotInfo"></p>
+<p class="muted">Un bidon correspond à 20 litres.</p>
+</div>
+<div class="notice">Attention : les données sont enregistrées sur cet appareil. Ne supprimez pas les données du navigateur sans effectuer une sauvegarde.</div>
+</section>
+
+<section id="sale">
+<div class="card">
+<h2>Enregistrer une vente</h2>
+<label>Nom du client</label>
+<input id="saleClient" list="clientOptions" placeholder="Nom du client (facultatif)">
+<datalist id="clientOptions"></datalist>
+<label>Nombre de bidons</label>
+<input id="saleQty" type="number" min="1" step="1" placeholder="Quantité">
+<label>Devise</label>
+<select id="saleCurrency"><option value="CDF">CDF</option><option value="USD">USD</option></select>
+<label>Mode de paiement</label>
+<select id="salePayment">
+<option>Cash</option><option>M-Pesa</option><option>Airtel Money</option><option>Orange Money</option><option>Autre</option>
+</select>
+<p>Prix unitaire : <strong id="salePrice">À configurer</strong></p>
+<p>Total : <strong id="saleTotal">0</strong></p>
+<button class="primary" id="saveSale">Enregistrer la vente et préparer le reçu</button>
+</div>
+</section>
+
+<section id="supply">
+<div class="card">
+<h2>Approvisionnement du stock</h2>
+<label>Nombre de bidons reçus</label>
+<input id="supplyQty" type="number" min="1" placeholder="Quantité">
+<label>Fournisseur (facultatif)</label>
+<input id="supplier" placeholder="Nom du fournisseur">
+<label>Montant payé (facultatif)</label>
+<input id="supplyAmount" type="number" min="0" placeholder="Montant">
+<label>Devise</label>
+<select id="supplyCurrency"><option>CDF</option><option>USD</option></select>
+<button class="primary" id="saveSupply">Enregistrer l'approvisionnement</button>
+</div>
+</section>
+
+<section id="expense">
+<div class="card">
+<h2>Enregistrer une dépense</h2>
+<label>Description</label>
+<input id="expenseDesc" placeholder="Ex. transport, entretien...">
+<label>Montant</label>
+<input id="expenseAmount" type="number" min="1" placeholder="Montant">
+<label>Devise</label>
+<select id="expenseCurrency"><option>CDF</option><option>USD</option></select>
+<label>Mode de paiement</label>
+<select id="expensePayment"><option>Cash</option><option>M-Pesa</option><option>Airtel Money</option><option>Orange Money</option><option>Autre</option></select>
+<button class="primary" id="saveExpense">Enregistrer la dépense</button>
+</div>
+</section>
+
+<section id="clients">
+<div class="card">
+<h2>Gestion des clients</h2>
+<label>Nom du client</label><input id="newClient" placeholder="Nom complet">
+<label>Téléphone (facultatif)</label><input id="newPhone" placeholder="Téléphone">
+<button class="primary" id="addClient">Ajouter le client</button>
+</div>
+<div class="card"><h3>Liste des clients</h3><div id="clientList"></div></div>
+</section>
+
+<section id="history">
+<div class="card">
+<h2>Historique des opérations</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Date</th><th>Opération</th><th>Détail</th><th>Montant</th></tr></thead>
+<tbody id="historyRows"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="reports">
+<div class="card">
+<h2>Rapports du dépôt</h2>
+<label>Période</label>
+<select id="reportPeriod"><option value="day">Journalier</option><option value="week">Hebdomadaire</option><option value="month">Mensuel</option></select>
+<button class="primary" id="makeReport">Afficher le rapport</button>
+<div id="reportResult"></div>
+<button class="secondary" id="printReport">Enregistrer / Imprimer le rapport PDF</button>
+</div>
+</section>
+
+<section id="settings">
+<div class="card">
+<h2>Paramètres du dépôt</h2>
+<label>Nom du dépôt</label><input id="setDepot">
+<label>Nom du responsable</label><input id="setManager">
+<label>Téléphone du dépôt</label><input id="setPhone">
+<label>Prix de vente par bidon en CDF</label><input id="setCdf" type="number" min="0">
+<label>Prix de vente par bidon en USD</label><input id="setUsd" type="number" min="0">
+<button class="primary" id="saveSettings">Enregistrer les paramètres</button>
+</div>
+<div class="card">
+<h3>Sauvegarde des données</h3>
+<p class="muted">Téléchargez régulièrement une copie de vos opérations.</p>
+<button class="secondary" id="backup">Télécharger la sauvegarde</button>
+<label>Restaurer une sauvegarde</label>
+<input id="restoreFile" type="file" accept=".json,application/json">
+<button class="secondary" id="restore">Restaurer les données</button>
+</div>
+</section>
+
+<section id="about">
+<div class="card">
+<h2>À propos de l'application</h2>
+<p><strong>GESTION DE DÉPÔT</strong> est une application destinée à faciliter la gestion quotidienne d'un dépôt de carburant : ventes, stock, clients, dépenses, reçus et rapports.</p>
+<p>Elle fonctionne localement sur votre appareil, même sans connexion Internet. Partagez-la avec vos proches qui souhaitent mieux organiser leur activité.</p>
+<h3>Responsable du dépôt</h3>
+<p>Bakinalo Étienne Prince<br>+234 0814504223</p>
+<h3>Créateur de l'application</h3>
+<p><strong>Non Ir Jean-Paul Lugozi</strong><br>Ingénieur en informatique de gestion<br>Institut supérieur de commerce de Kindu / Maniema</p>
+<p>Contacts : +243 814 544 642 / 977 694 322<br>Email : johnjohnlugozi@gmail.com</p>
+<h3>Guide rapide</h3>
+<p>1. Configurez les prix dans Paramètres.<br>2. Enregistrez les approvisionnements.<br>3. Enregistrez chaque vente.<br>4. Consultez l'historique et les rapports.<br>5. Sauvegardez régulièrement vos données.</p>
+</div>
+</section>
+
+<section id="receipt">
+<div class="card" id="receiptContent"></div>
+<div class="no-print">
+<button class="primary" onclick="window.print()">Enregistrer le reçu en PDF / Imprimer</button>
+<button class="secondary" onclick="showPage('home')">Retour à l'accueil</button>
+</div>
+</section>
+</main>
+
+<footer>GESTION DE DÉPÔT · Application de gestion locale</footer>
+
+<script>
+const KEY="gestionDepotDataV1";
+const initial={
+settings:{depot:"Dépôt Dieu est grand",manager:"Bakinalo Étienne Prince",phone:"+234 0814504223",cdf:null,usd:null},
+stock:0,operations:[],clients:[]
+};
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||initial}catch(e){data=initial}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));refresh()}
+function money(n,c){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(Number(n)||0)+" "+c}
+function dateText(t){return new Date(t).toLocaleString("fr-FR")}
+function today(t){return new Date(t).toDateString()===new Date().toDateString()}
+function el(id){return document.getElementById(id)}
+function showPage(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+el(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function refresh(){
+el("headDepot").textContent=data.settings.depot;
+el("stockStat").textContent=data.stock+" bidons";
+let sales=data.operations.filter(o=>o.type==="Vente"&&today(o.time));
+let expenses=data.operations.filter(o=>o.type==="Dépense"&&today(o.time));
+el("salesStat").textContent=sales.reduce((a,o)=>a+o.qty,0)+" bidons";
+el("incomeStat").textContent=sales.map(o=>money(o.total,o.currency)).join(" + ")||"0";
+el("expenseStat").textContent=expenses.map(o=>money(o.total,o.currency)).join(" + ")||"0";
+el("depotInfo").textContent=data.settings.depot+" · Responsable : "+data.settings.manager+" · "+data.settings.phone;
+el("clientOptions").innerHTML=data.clients.map(c=>"<option value='"+escapeHtml(c.name)+"'>").join("");
+el("clientList").innerHTML=data.clients.map((c,i)=>"<p>"+escapeHtml(c.name)+" — "+escapeHtml(c.phone||"")+"</p>").join("")||"Aucun client enregistré.";
+el("historyRows").innerHTML=data.operations.slice().reverse().map(o=>"<tr><td>"+dateText(o.time)+"</td><td>"+o.type+"</td><td>"+escapeHtml(o.detail||"")+"</td><td>"+(o.total!=null?money(o.total,o.currency):o.qty+" bidons")+"</td></tr>").join("");
+updateSaleTotal();
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function price(){return data.settings[el("saleCurrency").value.toLowerCase()]}
+function updateSaleTotal(){
+let p=price(),q=Number(el("saleQty").value)||0,c=el("saleCurrency").value;
+el("salePrice").textContent=p?money(p,c):"À configurer dans Paramètres";
+el("saleTotal").textContent=p?money(p*q,c):"À configurer";
+}
+el("saleCurrency").addEventListener("change",updateSaleTotal);
+el("saleQty").addEventListener("input",updateSaleTotal);
+
+el("saveSale").onclick=()=>{
+let qty=Number(el("saleQty").value),currency=el("saleCurrency").value,p=data.settings[currency.toLowerCase()];
+if(!Number.isInteger(qty)||qty<1)return alert("Saisissez une quantité valide.");
+if(!p||p<=0)return alert("Configurez d'abord le prix de vente dans Paramètres.");
+if(qty>data.stock)return alert("Stock insuffisant. Stock disponible : "+data.stock+" bidons.");
+let time=new Date().toISOString(),client=el("saleClient").value.trim();
+let op={id:"VTE-"+Date.now(),type:"Vente",time,qty,unitPrice:p,total:p*qty,currency,payment:el("salePayment").value,client,detail:qty+" bidon(s) · "+client};
+data.stock-=qty;data.operations.push(op);save();makeReceipt(op);
+el("saleQty").value="";el("saleClient").value="";updateSaleTotal();
+};
+function makeReceipt(o){
+el("receiptContent").innerHTML=`
+<div style="text-align:center">
+<h2>${escapeHtml(data.settings.depot)}</h2>
+<p>REÇU DE VENTE</p>
+<h3>${escapeHtml(o.id)}</h3>
+</div>
+<hr>
+<p><b>Date et heure :</b> ${dateText(o.time)}</p>
+<p><b>Responsable :</b> ${escapeHtml(data.settings.manager)}</p>
+<p><b>Client :</b> ${escapeHtml(o.client||"Client de passage")}</p>
+<p><b>Quantité :</b> ${o.qty} bidon(s) de 20 L</p>
+<p><b>Prix unitaire :</b> ${money(o.unitPrice,o.currency)}</p>
+<h2 style="text-align:center">TOTAL : ${money(o.total,o.currency)}</h2>
+<p style="text-align:center;color:${o.payment==="Cash"?"red":"#123b35"};font-weight:bold;font-size:19px">${o.payment==="Cash"?"PAYÉ CASH":"PAYEMENT : "+escapeHtml(o.payment)}</p>
+<hr>
+<div style="border:2px solid #123b35;border-radius:50%;width:190px;height:120px;margin:20px auto;text-align:center;padding:22px 5px;color:#123b35;font-weight:bold">
+✓<br>DÉPÔT DIEU EST GRAND<br><small>BAKINALO ÉTIENNE PRINCE</small>
+</div>
+<p style="text-align:center">Merci pour votre confiance !</p>`;
+showPage("receipt");
+}
+el("saveSupply").onclick=()=>{
+let q=Number(el("supplyQty").value);
+if(!Number.isInteger(q)||q<1)return alert("Saisissez une quantité valide.");
+data.stock+=q;
+data.operations.push({id:"APP-"+Date.now(),type:"Approvisionnement",time:new Date().toISOString(),qty:q,total:Number(el("supplyAmount").value)||0,currency:el("supplyCurrency").value,detail:q+" bidon(s) · "+el("supplier").value});
+save();el("supplyQty").value="";el("supplyAmount").value="";el("supplier").value="";
+alert("Approvisionnement enregistré.");
+};
+el("saveExpense").onclick=()=>{
+let amount=Number(el("expenseAmount").value),desc=el("expenseDesc").value.trim();
+if(!desc||amount<=0)return alert("Saisissez une description et un montant valides.");
+data.operations.push({id:"DEP-"+Date.now(),type:"Dépense",time:new Date().toISOString(),total:amount,currency:el("expenseCurrency").value,payment:el("expensePayment").value,detail:desc});
+save();el("expenseDesc").value="";el("expenseAmount").value="";alert("Dépense enregistrée.");
+};
+el("addClient").onclick=()=>{
+let name=el("newClient").value.trim();if(!name)return alert("Saisissez le nom du client.");
+data.clients.push({name,phone:el("newPhone").value.trim()});save();el("newClient").value="";el("newPhone").value="";
+};
+el("saveSettings").onclick=()=>{
+data.settings={depot:el("setDepot").value.trim()||"Dépôt",manager:el("setManager").value.trim(),phone:el("setPhone").value.trim(),cdf:Number(el("setCdf").value)||null,usd:Number(el("setUsd").value)||null};
+save();alert("Paramètres enregistrés.");
+};
+function loadSettings(){
+el("setDepot").value=data.settings.depot;el("setManager").value=data.settings.manager;el("setPhone").value=data.settings.phone;
+el("setCdf").value=data.settings.cdf||"";el("setUsd").value=data.settings.usd||"";
+}
+function periodStart(period){
+let d=new Date();d.setHours(0,0,0,0);
+if(period==="day")return d;
+if(period==="week"){let day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d}
+d.setDate(1);return d;
+}
+let reportText="";
+el("makeReport").onclick=()=>{
+let start=periodStart(el("reportPeriod").value),ops=data.operations.filter(o=>new Date(o.time)>=start);
+let sales=ops.filter(o=>o.type==="Vente"),expenses=ops.filter(o=>o.type==="Dépense"),supplies=ops.filter(o=>o.type==="Approvisionnement");
+let total=(arr,c)=>arr.filter(o=>o.currency===c).reduce((a,o)=>a+(o.total||0),0);
+reportText=`RAPPORT ${el("reportPeriod").value.toUpperCase()}
+${data.settings.depot}
+Période depuis le ${start.toLocaleDateString("fr-FR")}
+Responsable : ${data.settings.manager}
+
+Ventes : ${sales.reduce((a,o)=>a+o.qty,0)} bidons
+Recettes CDF : ${money(total(sales,"CDF"),"CDF")}
+Recettes USD : ${money(total(sales,"USD"),"USD")}
+Dépenses CDF : ${money(total(expenses,"CDF"),"CDF")}
+Dépenses USD : ${money(total(expenses,"USD"),"USD")}
+Approvisionnements : ${supplies.reduce((a,o)=>a+o.qty,0)} bidons
+Stock actuel : ${data.stock} bidons
+`;
+el("reportResult").innerHTML="<pre style='white-space:pre-wrap'>"+escapeHtml(reportText)+"</pre>";
+};
+el("printReport").onclick=()=>{
+if(!reportText)return alert("Affichez d'abord un rapport.");
+el("receiptContent").innerHTML="<pre style='white-space:pre-wrap'>"+escapeHtml(reportText)+"</pre>";
+showPage("receipt");window.print();
+};
+el("backup").onclick=()=>{
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="sauvegarde-gestion-depot.json";a.click();URL.revokeObjectURL(url);
+};
+el("restore").onclick=()=>{
+let file=el("restoreFile").files[0];if(!file)return alert("Choisissez un fichier de sauvegarde.");
+let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.settings||!Array.isArray(d.operations))throw Error();data=d;save();loadSettings();alert("Sauvegarde restaurée.");}catch(e){alert("Fichier de sauvegarde invalide.");}};r.readAsText(file);
+};
+loadSettings();refresh();
+</script>
+</body>
+  </html>
+  
