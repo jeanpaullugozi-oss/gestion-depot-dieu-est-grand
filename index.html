@@ -185,7 +185,7 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 <h3>Responsable du dépôt</h3>
 <p>Bakinalo Étienne Prince<br>+234 0814504223</p>
 <h3>Créateur de l'application</h3>
-<p><strong>Non Ir Jean-Paul Lugozi</strong><br>Ingénieur en informatique de gestion<br>Institut supérieur de commerce de Kindu / Maniema</p>
+<p><strong>Nom Ir Jean-Paul Lugozi</strong><br>Ingénieur en informatique de gestion<br>Institut supérieur de commerce de Kindu / Maniema</p>
 <p>Contacts : +243 814 544 642 / 977 694 322<br>Email : johnjohnlugozi@gmail.com</p>
 <h3>Guide rapide</h3>
 <p>1. Configurez les prix dans Paramètres.<br>2. Enregistrez les approvisionnements.<br>3. Enregistrez chaque vente.<br>4. Consultez l'historique et les rapports.<br>5. Sauvegardez régulièrement vos données.</p>
@@ -256,26 +256,48 @@ let op={id:"VTE-"+Date.now(),type:"Vente",time,qty,unitPrice:p,total:p*qty,curre
 data.stock-=qty;data.operations.push(op);save();makeReceipt(op);
 el("saleQty").value="";el("saleClient").value="";updateSaleTotal();
 };
+
 function makeReceipt(o){
 el("receiptContent").innerHTML=`
+<div style="font-family:Arial,sans-serif;color:#252525;max-width:650px;margin:auto;padding:25px;border:1px solid #ddd;background:white">
 <div style="text-align:center">
-<h2>${escapeHtml(data.settings.depot)}</h2>
-<p>REÇU DE VENTE</p>
-<h3>${escapeHtml(o.id)}</h3>
+<h1 style="color:#b28a32;font-size:25px;margin:5px 0;text-transform:uppercase">${escapeHtml(data.settings.depot)}</h1>
+<p style="margin:5px;font-weight:bold">REÇU OFFICIEL DE VENTE</p>
+<p style="margin:4px">Responsable : ${escapeHtml(data.settings.manager)}</p>
+<p style="margin:4px">Tél : ${escapeHtml(data.settings.phone)}</p>
 </div>
-<hr>
-<p><b>Date et heure :</b> ${dateText(o.time)}</p>
-<p><b>Responsable :</b> ${escapeHtml(data.settings.manager)}</p>
+<div style="border-top:2px dotted #b28a32;margin:20px 0"></div>
+<h3 style="text-align:center;color:#123b35">REÇU N° ${escapeHtml(o.id)}</h3>
+<p><b>Date :</b> ${new Date(o.time).toLocaleDateString("fr-FR")}</p>
+<p><b>Heure :</b> ${new Date(o.time).toLocaleTimeString("fr-FR")}</p>
 <p><b>Client :</b> ${escapeHtml(o.client||"Client de passage")}</p>
-<p><b>Quantité :</b> ${o.qty} bidon(s) de 20 L</p>
-<p><b>Prix unitaire :</b> ${money(o.unitPrice,o.currency)}</p>
-<h2 style="text-align:center">TOTAL : ${money(o.total,o.currency)}</h2>
-<p style="text-align:center;color:${o.payment==="Cash"?"red":"#123b35"};font-weight:bold;font-size:19px">${o.payment==="Cash"?"PAYÉ CASH":"PAYEMENT : "+escapeHtml(o.payment)}</p>
-<hr>
-<div style="border:2px solid #123b35;border-radius:50%;width:190px;height:120px;margin:20px auto;text-align:center;padding:22px 5px;color:#123b35;font-weight:bold">
-✓<br>DÉPÔT DIEU EST GRAND<br><small>BAKINALO ÉTIENNE PRINCE</small>
+<div style="border-top:1px solid #ddd;margin:15px 0"></div>
+<table style="width:100%;border-collapse:collapse">
+<tr style="background:#f5f1e7">
+<th style="padding:10px;text-align:left">Désignation</th>
+<th style="padding:10px">Quantité</th>
+<th style="padding:10px;text-align:right">Prix unitaire</th>
+</tr>
+<tr>
+<td style="padding:12px 5px">Carburant (20 L)</td>
+<td style="text-align:center">${o.qty}</td>
+<td style="text-align:right">${money(o.unitPrice,o.currency)}</td>
+</tr>
+</table>
+<div style="border-top:2px dotted #b28a32;margin:15px 0"></div>
+<h2 style="text-align:right;color:#123b35">TOTAL : ${money(o.total,o.currency)}</h2>
+<div style="text-align:center;margin:20px 0;padding:13px;background:${o.payment==="Cash"?"#e7f5e9":"#edf2f8"};color:${o.payment==="Cash"?"#18743a":"#123b35"};font-weight:bold;font-size:18px">
+${o.payment==="Cash"?"✓ PAYÉ COMPTANT — PAYÉ CASH":"✓ PAYÉ — "+escapeHtml(o.payment)}
 </div>
-<p style="text-align:center">Merci pour votre confiance !</p>`;
+<div style="text-align:center;margin:25px auto;border:3px double #b28a32;border-radius:50%;width:190px;height:130px;display:flex;flex-direction:column;justify-content:center;color:#8c6a22;font-weight:bold">
+<span style="font-size:28px">✓</span>
+<span>DÉPÔT DIEU EST GRAND</span>
+<small>BAKINALO ÉTIENNE PRINCE</small>
+</div>
+<div style="border-top:2px dotted #b28a32;margin:20px 0"></div>
+<p style="text-align:center;font-weight:bold;color:#123b35">MERCI POUR VOTRE CONFIANCE !</p>
+<p style="text-align:center;font-size:12px;color:#777">Document officiel de vente · GESTION DE DÉPÔT</p>
+</div>`;
 showPage("receipt");
 }
 el("saveSupply").onclick=()=>{
