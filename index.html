@@ -165,7 +165,8 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 <label>Téléphone du dépôt</label><input id="setPhone">
 <label>Prix de vente par bidon en CDF</label><input id="setCdf" type="number" min="0">
 <label>Prix de vente par bidon en USD</label><input id="setUsd" type="number" min="0">
-<button class="primary" id="saveSettings">Enregistrer les paramètres</button>
+<label>Taux de change (1 USD en CDF)</label>
+<input id="setRate" type="number" min="0" step="any" placeholder="Ex. 2800"> <button class="primary" id="saveSettings">Enregistrer les paramètres</button>
 </div>
 <div class="card">
 <h3>Sauvegarde des données</h3>
@@ -318,14 +319,22 @@ el("addClient").onclick=()=>{
 let name=el("newClient").value.trim();if(!name)return alert("Saisissez le nom du client.");
 data.clients.push({name,phone:el("newPhone").value.trim()});save();el("newClient").value="";el("newPhone").value="";
 };
+
 el("saveSettings").onclick=()=>{
-data.settings={depot:el("setDepot").value.trim()||"Dépôt",manager:el("setManager").value.trim(),phone:el("setPhone").value.trim(),cdf:Number(el("setCdf").value)||null,usd:Number(el("setUsd").value)||null};
-save();alert("Paramètres enregistrés.");
+data.settings={
+depot:el("setDepot").value.trim()||"Dépôt",
+manager:el("setManager").value.trim(),
+phone:el("setPhone").value.trim(),
+cdf:Number(el("setCdf").value)||null,
+usd:Number(el("setUsd").value)||null,
+rate:Number(el("setRate").value)||null
 };
-function loadSettings(){
-el("setDepot").value=data.settings.depot;el("setManager").value=data.settings.manager;el("setPhone").value=data.settings.phone;
-el("setCdf").value=data.settings.cdf||"";el("setUsd").value=data.settings.usd||"";
-}
+save();
+alert("Paramètres et taux de change enregistrés.");
+};
+el("setCdf").value=data.settings.cdf||"";
+el("setUsd").value=data.settings.usd||"";
+el("setRate").value=data.settings.rate||"";
 function periodStart(period){
 let d=new Date();d.setHours(0,0,0,0);
 if(period==="day")return d;
