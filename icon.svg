@@ -1,1 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="90" fill="#123b35"/>
 
+  <!-- Poignée du bidon -->
+  <path d="M180 135 L180 95 Q180 75 205 75 L295 75 Q320 75 320 100 L320 135"
+        fill="none" stroke="#f5c928" stroke-width="30" stroke-linecap="round"/>
+
+  <!-- Corps jaune du bidon -->
+  <path d="M145 145 L345 145 L385 195 L385 405 Q385 435 355 435 L145 435 Q115 435 115 405 L115 195 Z"
+        fill="#f5c928" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- Bouchon rouge -->
+  <rect x="205" y="90" width="105" height="55" rx="12" fill="#d71920"/>
+  <path d="M215 100 L300 100 M215 115 L300 115"
+        stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Détails du bidon -->
+  <path d="M140 205 L360 205" stroke="#d49e00" stroke-width="9"/>
+  <rect x="155" y="245" width="190" height="125" rx="16" fill="#123b35"/>
+
+  <text x="250" y="298" font-size="48" font-weight="bold"
+        text-anchor="middle" fill="#ffffff">20 L</text>
+  <text x="250" y="342" font-size="23" font-weight="bold"
+        text-anchor="middle" fill="#f5c928">ESSENCE</text>
+</svg>
