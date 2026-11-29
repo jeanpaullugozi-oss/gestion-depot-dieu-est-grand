@@ -354,6 +354,7 @@ ${o.payment==="Cash"?"✓ PAYÉ COMPTANT — PAYÉ CASH":"✓ PAYÉ — "+escape
 </div>`;  
 console.log("REÇU AFFICHÉ",o);
 showPage("receipt");
+console.log("Réception du reçu :",o.id);
 }  
 el("saveSupply").onclick=()=>{
 let q=Number(el("supplyQty").value);
