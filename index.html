@@ -311,7 +311,7 @@ function makeReceipt(o){
 el("receiptContent").innerHTML=`
 <div style="font-family:Arial,sans-serif;color:#252525;max-width:650px;margin:auto;padding:25px;border:1px solid #ddd;background:white">
 <div style="text-align:center">
-<h1 style="color:#b28a32;font-size:25px;margin:5px 0;text-transform:uppercase">${escapeHtml(data.settings.depot)}</h1>
+<h1 style="color:#b28a32;font-size:25px;margin:5px 0;text-transform:uppercase">${escapeHtml(data.settings.depot||"Dépôt Dieu est grand")}
 <p style="margin:5px;font-weight:bold">REÇU OFFICIEL DE VENTE</p>
 <p style="margin:4px">Responsable : ${escapeHtml(data.settings.manager)}</p>
 <p style="margin:4px">Tél : ${escapeHtml(data.settings.phone)}</p>
