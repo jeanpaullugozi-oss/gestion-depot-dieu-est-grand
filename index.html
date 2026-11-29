@@ -263,16 +263,50 @@ el("saleCurrency").addEventListener("change",updateSaleTotal);
 el("saleQty").addEventListener("input",updateSaleTotal);
 
 el("saveSale").onclick=()=>{
-let qty=Number(el("saleQty").value),currency=el("saleCurrency").value,p=data.settings[currency.toLowerCase()];
+let qty=Number(el("saleQty").value);
+let currency=el("saleCurrency").value;
+let p=data.settings[currency.toLowerCase()];
+let rate=Number(data.settings.rate)||0;
+
 if(!Number.isInteger(qty)||qty<1)return alert("Saisissez une quantité valide.");
 if(!p||p<=0)return alert("Configurez d'abord le prix de vente dans Paramètres.");
 if(qty>data.stock)return alert("Stock insuffisant. Stock disponible : "+data.stock+" bidons.");
-let time=new Date().toISOString(),client=el("saleClient").value.trim();
-let op={id:"VTE-"+Date.now(),type:"Vente",time,qty,unitPrice:p,total:p*qty,currency,payment:el("salePayment").value,client,detail:qty+" bidon(s) · "+client};
-data.stock-=qty;data.operations.push(op);save();makeReceipt(op);
-el("saleQty").value="";el("saleClient").value="";updateSaleTotal();
+
+if(!rate)return alert("Configurez d'abord le taux USD/CDF dans Paramètres.");
+
+let total=p*qty;
+let equivalent=currency==="USD"?total*rate:total/rate;
+let otherCurrency=currency==="USD"?"CDF":"USD";
+
+let time=new Date().toISOString();
+let client=el("saleClient").value.trim();
+
+let op={
+id:"VTE-"+Date.now(),
+type:"Vente",
+time,
+qty,
+unitPrice:p,
+total,
+currency,
+rate,
+equivalent,
+otherCurrency,
+payment:el("salePayment").value,
+client,
+detail:qty+" bidon(s) · "+client
 };
 
+data.stock-=qty;
+data.operations.push(op);
+save();
+makeReceipt(op);
+
+el("saleQty").value="";
+el("saleClient").value="";
+updateSaleTotal();
+};
+  
 function makeReceipt(o){
 el("receiptContent").innerHTML=`
 <div style="font-family:Arial,sans-serif;color:#252525;max-width:650px;margin:auto;padding:25px;border:1px solid #ddd;background:white">
