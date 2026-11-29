@@ -435,6 +435,15 @@ let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.settin
 };
 loadSettings();refresh();
 </script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Application prête hors connexion"))
+      .catch(error => console.error("Erreur service worker :", error));
+  });
+}
+  </script>
 </body>
   </html>
   
