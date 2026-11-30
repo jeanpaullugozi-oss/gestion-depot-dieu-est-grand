@@ -40,12 +40,16 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media print{body{background:white}header,nav,main>section:not(#receipt),.no-print,footer{display:none!important}#receipt{display:block!important}.card{box-shadow:none}}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#123b35">
+</head>
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#123b35">
 </head>
-</head>
 <body>
+<header>
+<h1>GESTION DE DÉPÔT</h1>
 <header>
 <h1>GESTION DE DÉPÔT</h1>
 <p id="headDepot">Dépôt Dieu est grand</p>
@@ -57,6 +61,7 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 <button data-page="supply">Approvisionnement</button>
 <button data-page="expense">Dépenses</button>
 <button data-page="clients">Clients</button>
+<button data-page="receipts">Reçus</button>
 <button data-page="history">Historique</button>
 <button data-page="reports">Rapports</button>
 <button data-page="settings">Paramètres</button>
@@ -64,6 +69,13 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 </nav>
 
 <main>
+<section id="receipts">
+<h2>Reçus enregistrés</h2>
+<div class="card">
+<p>Retrouvez ici tous les reçus de vos ventes.</p>
+<div id="receiptList"></div>
+</div>
+</section>
 <section id="home" class="active">
 <h2>Tableau de bord</h2>
 <div class="grid">
@@ -240,6 +252,17 @@ el("clientOptions").innerHTML=data.clients.map(c=>"<option value='"+escapeHtml(c
 el("clientList").innerHTML=data.clients.map((c,i)=>"<p>"+escapeHtml(c.name)+" — "+escapeHtml(c.phone||"")+"</p>").join("")||"Aucun client enregistré.";
 el("historyRows").innerHTML=data.operations.slice().reverse().map(o=>"<tr><td>"+dateText(o.time)+"</td><td>"+o.type+"</td><td>"+escapeHtml(o.detail||"")+"</td><td>"+(o.total!=null?money(o.total,o.currency):o.qty+" bidons")+"</td></tr>").join("");
 updateSaleTotal();
+let receiptSales=data.operations.filter(o=>o.type==="Vente").slice().reverse();
+el("receiptList").innerHTML=receiptSales.map(o=>
+"<div class='card'>"+
+"<strong>Reçu : "+escapeHtml(o.id)+"</strong>"+
+"<p>Date : "+dateText(o.time)+"</p>"+
+"<p>Client : "+escapeHtml(o.client||"Client non précisé")+"</p>"+
+"<p>Quantité : "+o.qty+" bidon(s)</p>"+
+"<p>Total : "+money(o.total,o.currency)+"</p>"+
+"<button onclick='makeReceiptById(\""+escapeHtml(o.id)+"\")'>Voir le reçu</button>"+
+"</div>"
+).join("")||"<p>Aucun reçu enregistré.</p>";
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function price(){return data.settings[el("saleCurrency").value.toLowerCase()]}
@@ -360,6 +383,14 @@ console.log("REÇU AFFICHÉ",o);
 showPage("receipt");
 console.log("Réception du reçu :",o.id);
 }  
+function makeReceiptById(id){
+let receipt=data.operations.find(o=>o.id===id&&o.type==="Vente");
+if(!receipt){
+alert("Reçu introuvable.");
+return;
+}
+makeReceipt(receipt);
+}
 el("saveSupply").onclick=()=>{
 let q=Number(el("supplyQty").value);
 if(!Number.isInteger(q)||q<1)return alert("Saisissez une quantité valide.");
