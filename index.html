@@ -561,6 +561,7 @@ data.clients.push({name,phone:el("newPhone").value.trim()});save();el("newClient
 
 el("saveSettings").onclick=()=>{
 data.settings={
+...data.settings,
 depot:el("setDepot").value.trim()||"Dépôt",
 manager:el("setManager").value.trim(),
 phone:el("setPhone").value.trim(),
