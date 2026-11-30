@@ -43,12 +43,7 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#123b35">
 </head>
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#123b35">
-</head>
 <body>
-<header>
-<h1>GESTION DE DÉPÔT</h1>
 <header>
 <h1>GESTION DE DÉPÔT</h1>
 <p id="headDepot">Dépôt Dieu est grand</p>
@@ -337,7 +332,7 @@ function makeReceipt(o){
 el("receiptContent").innerHTML=`
 <div style="font-family:Arial,sans-serif;color:#252525;max-width:650px;margin:auto;padding:25px;border:1px solid #ddd;background:white">
 <div style="text-align:center">
-<h1 style="color:#b28a32;font-size:25px;margin:5px 0;text-transform:uppercase">${escapeHtml(data.settings.depot||"Dépôt Dieu est grand")}
+<h1 style="color:#b28a32;font-size:25px;margin:5px 0;text-transform:uppercase">${escapeHtml(data.settings.depot||"Dépôt Dieu est grand")}</h1>
 <p style="margin:5px;font-weight:bold">REÇU OFFICIEL DE VENTE</p>
 <p style="margin:4px">Responsable : ${escapeHtml(data.settings.manager)}</p>
 <p style="margin:4px">Tél : ${escapeHtml(data.settings.phone)}</p>
@@ -377,11 +372,11 @@ ${o.payment==="Cash"?"✓ PAYÉ COMPTANT — PAYÉ CASH":"✓ PAYÉ — "+escape
 <div style="border-top:2px dotted #b28a32;margin:20px 0"></div>
 <p style="text-align:center;font-weight:bold;color:#123b35">MERCI POUR VOTRE CONFIANCE !</p>
 <p style="text-align:center;font-size:12px;color:#777">Document officiel de vente · GESTION DE DÉPÔT</p>
-</div>`;  
+</div>`;
 console.log("REÇU AFFICHÉ",o);
 showPage("receipt");
 console.log("Réception du reçu :",o.id);
-}  
+}
 function makeReceiptById(id){
 let receipt=data.operations.find(o=>o.id===id&&o.type==="Vente");
 if(!receipt){
@@ -463,6 +458,68 @@ el("restore").onclick=()=>{
 let file=el("restoreFile").files[0];if(!file)return alert("Choisissez un fichier de sauvegarde.");
 let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.settings||!Array.isArray(d.operations))throw Error();data=d;save();loadSettings();alert("Sauvegarde restaurée.");}catch(e){alert("Fichier de sauvegarde invalide.");}};r.readAsText(file);
 };
+// BOUTON PARTAGER L'APPLICATION
+const settingsSection=el("settings");
+
+if(!el("shareApp")){
+settingsSection.insertAdjacentHTML("beforeend",`
+<div class="card">
+<h3>Partager l'application</h3>
+<p>Faites découvrir GESTION DE DÉPÔT à vos proches et collègues.</p>
+<button id="shareApp">📤 PARTAGER L'APPLICATION</button>
+</div>
+`);
+
+el("shareApp").onclick=async()=>{
+const shareData={
+title:"GESTION DE DÉPÔT",
+text:"Découvrez GESTION DE DÉPÔT, une application pratique pour gérer votre dépôt de carburant.",
+url:location.href
+};
+
+if(navigator.share){
+try{await navigator.share(shareData)}catch(e){}
+}else{
+try{
+await navigator.clipboard.writeText(shareData.url);
+alert("Lien de l'application copié. Vous pouvez le partager.");
+}catch(e){
+prompt("Copiez le lien de l'application :",shareData.url);
+}
+}
+};
+}
+// BOUTON METTRE À JOUR
+if(!el("updateApp")){
+el("settings").insertAdjacentHTML("beforeend",`
+<div class="card">
+<h3>Mise à jour de l'application</h3>
+<p>Vérifiez si une nouvelle version de GESTION DE DÉPÔT est disponible.</p>
+<button id="updateApp">🔄 METTRE À JOUR</button>
+</div>
+`);
+
+el("updateApp").onclick=async()=>{
+const btn=el("updateApp");
+btn.disabled=true;
+btn.textContent="Vérification en cours...";
+
+try{
+if("serviceWorker" in navigator){
+const registration=await navigator.serviceWorker.getRegistration();
+if(registration){
+await registration.update();
+}
+}
+alert("Vérification terminée. Si une nouvelle version est publiée, elle sera chargée après actualisation.");
+location.reload();
+}catch(e){
+alert("Impossible de vérifier la mise à jour. Vérifiez votre connexion Internet.");
+btn.disabled=false;
+btn.textContent="🔄 METTRE À JOUR";
+}
+};
+}
 loadSettings();refresh();
 </script>
   <script>
