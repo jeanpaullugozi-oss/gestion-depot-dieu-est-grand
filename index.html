@@ -105,6 +105,10 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 <p>Équivalent dans l'autre devise : <strong id="saleEquivalent">0</strong></p>
 <button class="primary" id="saveSale">Enregistrer la vente et préparer le reçu</button>
 </div>
+<div class="card">
+<h3>Historique des ventes</h3>
+<div id="salesList"></div>
+</div>
 </section>
 <section id="supply">
 <div class="card">
@@ -118,6 +122,10 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 <label>Devise</label>
 <select id="supplyCurrency"><option>CDF</option><option>USD</option></select>
 <button class="primary" id="saveSupply">Enregistrer l'approvisionnement</button>
+</div>
+<div class="card">
+<h3>Historique des approvisionnements</h3>
+<div id="supplyList"></div>
 </div>
 </section>
 
@@ -134,6 +142,10 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 <select id="expensePayment"><option>Cash</option><option>M-Pesa</option><option>Airtel Money</option><option>Orange Money</option><option>Autre</option></select>
 <button class="primary" id="saveExpense">Enregistrer la dépense</button>
 </div>
+  <div class="card">
+<h3>Historique des dépenses</h3>
+<div id="expenseList"></div>
+  </div>
 </section>
 
 <section id="clients">
@@ -238,14 +250,47 @@ el("headDepot").textContent=data.settings.depot;
 el("stockStat").textContent=data.stock+" bidons";
 let sales=data.operations.filter(o=>o.type==="Vente"&&today(o.time));
 let expenses=data.operations.filter(o=>o.type==="Dépense"&&today(o.time));
+// LISTE DES DEPENSES AVEC SUPPRESSION
+el("expenseList").innerHTML=data.operations
+.filter(o=>o.type==="Dépense")
+.slice().reverse()
+.map(o=>"<div class='card'>"+
+"<p><strong>"+escapeHtml(o.detail||"Dépense")+"</strong></p>"+
+"<p>Date : "+dateText(o.time)+"</p>"+
+"<p>Montant : "+money(o.total,o.currency)+"</p>"+
+"<button onclick='deleteOperation(\""+escapeHtml(o.id)+"\")'>Supprimer cette dépense</button>"+
+"</div>").join("")||"<p>Aucune dépense enregistrée.</p>";
+// LISTE DES APPROVISIONNEMENTS AVEC SUPPRESSION
+el("supplyList").innerHTML=data.operations
+.filter(o=>o.type==="Approvisionnement")
+.slice().reverse()
+.map(o=>"<div class='card'>"+
+"<p><strong>Approvisionnement</strong></p>"+
+"<p>Date : "+dateText(o.time)+"</p>"+
+"<p>Quantité : "+o.qty+" bidon(s)</p>"+
+"<p>Montant : "+money(o.total||0,o.currency||"CDF")+"</p>"+
+"<p>"+escapeHtml(o.detail||"")+"</p>"+
+"<button onclick='deleteOperation(\""+escapeHtml(o.id)+"\")'>Supprimer cet approvisionnement</button>"+
+"</div>").join("")||"<p>Aucun approvisionnement enregistré.</p>";
+// LISTE DES VENTES AVEC SUPPRESSION
+el("salesList").innerHTML=data.operations
+.filter(o=>o.type==="Vente")
+.slice().reverse()
+.map(o=>"<div class='card'>"+
+"<p><strong>Vente N° "+escapeHtml(o.id)+"</strong></p>"+
+"<p>Date : "+dateText(o.time)+"</p>"+
+"<p>Client : "+escapeHtml(o.client||"Client de passage")+"</p>"+
+"<p>Quantité : "+o.qty+" bidon(s)</p>"+
+"<p>Total : "+money(o.total,o.currency)+"</p>"+
+"<button onclick='deleteOperation(\""+escapeHtml(o.id)+"\")'>Supprimer cette vente</button>"+
+"</div>").join("")||"<p>Aucune vente enregistrée.</p>";
 el("salesStat").textContent=sales.reduce((a,o)=>a+o.qty,0)+" bidons";
 el("incomeStat").textContent=sales.map(o=>money(o.total,o.currency)).join(" + ")||"0";
 el("expenseStat").textContent=expenses.map(o=>money(o.total,o.currency)).join(" + ")||"0";
 el("depotInfo").textContent=data.settings.depot+" · Responsable : "+data.settings.manager+" · "+data.settings.phone;
 el("clientOptions").innerHTML=data.clients.map(c=>"<option value='"+escapeHtml(c.name)+"'>").join("");
 el("clientList").innerHTML=data.clients.map((c,i)=>"<div class='card'><p><strong>"+escapeHtml(c.name)+"</strong> — "+escapeHtml(c.phone||"")+"</p><button onclick='deleteClient("+i+")'>Supprimer le client</button></div>").join("")||"Aucun client enregistré.";
-el("historyRows").innerHTML=data.operations.slice().reverse().map(o=>"<tr><td>"+dateText(o.time)+"</td><td>"+o.type+"</td><td>"+escapeHtml(o.detail||"")+"</td><td>"+(o.total!=null?money(o.total,o.currency):o.qty+" bidons")+"</td></tr>").join("");
-updateSaleTotal();
+el("historyRows").innerHTML=data.operations.slice().reverse().map(o=>"<tr><td>"+dateText(o.time)+"</td><td>"+o.type+"</td><td>"+escapeHtml(o.detail||"")+"</td><td>"+(o.total!=null?money(o.total,o.currency):o.qty+" bidons")+"</td><td><button onclick='deleteOperation(\""+escapeHtml(o.id)+"\")'>Supprimer</button></td></tr>").join("");
 let receiptSales=data.operations.filter(o=>o.type==="Vente").slice().reverse();
 el("receiptList").innerHTML=receiptSales.map(o=>
 "<div class='card'>"+
