@@ -540,11 +540,10 @@ return;
 }
 
 if(!confirm(
-"Voulez-vous vraiment supprimer cette opération ?\n"+
+"Voulez-vous vraiment supprimer définitivement cette opération ?\n"+
 "Type : "+operation.type+"\n"+
 "Quantité : "+(operation.qty||0)+" bidons\n"+
-"Montant : "+(operation.total!=null?money(operation.total,operation.currency):"Non renseigné")+
-"\nCette action est irréversible."
+"Cette action est irréversible."
 )){
 return;
 }
@@ -554,18 +553,14 @@ data.stock+=Number(operation.qty)||0;
 }
 
 if(operation.type==="Approvisionnement"){
-if(data.stock<(Number(operation.qty)||0)){
-alert("Suppression impossible : le stock actuel est insuffisant pour annuler cet approvisionnement.");
-return;
-}
-data.stock-=Number(operation.qty)||0;
+data.stock=0;
 }
 
 data.operations=data.operations.filter(o=>o.id!==id);
 
 save();
-alert("Opération supprimée avec succès.");
-  }
+alert("Opération supprimée définitivement. Stock actuel : "+data.stock+" bidon(s).");
+}
 function makeReceipt(o){
 el("receiptContent").innerHTML=`
 <div style="font-family:Arial,sans-serif;color:#252525;max-width:650px;margin:auto;padding:25px;border:1px solid #ddd;background:white">
