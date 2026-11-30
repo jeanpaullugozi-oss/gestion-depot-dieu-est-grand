@@ -343,6 +343,18 @@ history:"Lisolo",reports:"Rapɔ",
 settings:"Paramètres",about:"Na ntina na yango"
 }
 };
+// APPLICATION DE LA LANGUE CHOISIE
+function applyLanguage(){
+const lang=data.settings.language||"fr";
+const words=translations[lang]||translations.fr;
+
+document.querySelectorAll("nav button").forEach(button=>{
+const key=button.dataset.page;
+if(words[key]){
+button.textContent=words[key];
+}
+});
+}
 const initial={
 settings:{depot:"Dépôt Dieu est grand",manager:"Bakinalo Étienne Prince",phone:"+234 0814504223",cdf:null,usd:null},
 stock:0,operations:[],clients:[]
