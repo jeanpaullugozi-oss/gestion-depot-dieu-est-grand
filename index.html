@@ -160,6 +160,11 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 
 <section id="history">
 <div class="card">
+<h3>Exporter les opérations</h3>
+<p>Conservez une copie de vos ventes, approvisionnements et dépenses.</p>
+<button id="exportOperations">📥 EXPORTER LES OPÉRATIONS</button>
+</div>
+<div class="card">
 <h2>Historique des opérations</h2>
 <div class="tablewrap"><table>
 <thead><tr><th>Date</th><th>Opération</th><th>Détail</th><th>Montant</th></tr></thead>
@@ -372,7 +377,73 @@ el("saleQty").value="";
 el("saleClient").value="";
 updateSaleTotal();
 };
+// EXPORTATION DE TOUTES LES OPERATIONS
+function exportOperations(){
+const rows=[
+["Date","Numéro","Type","Détail","Quantité","Montant","Devise","Paiement"]
+];
 
+data.operations.forEach(o=>{
+rows.push([
+dateText(o.time),
+o.id,
+o.type,
+o.detail||"",
+o.qty||"",
+o.total??"",
+o.currency||"",
+o.payment||""
+]);
+});
+
+const csv="\uFEFF"+rows.map(row=>
+row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(";")
+).join("\n");
+
+const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="historique-gestion-depot.csv";
+a.click();
+URL.revokeObjectURL(url);
+  }
+// SUPPRESSION SECURISEE DES OPERATIONS
+function deleteOperation(id){
+const operation=data.operations.find(o=>o.id===id);
+
+if(!operation){
+alert("Opération introuvable.");
+return;
+}
+
+if(!confirm(
+"Voulez-vous vraiment supprimer cette opération ?\n"+
+"Type : "+operation.type+"\n"+
+"Quantité : "+(operation.qty||0)+" bidons\n"+
+"Montant : "+(operation.total!=null?money(operation.total,operation.currency):"Non renseigné")+
+"\nCette action est irréversible."
+)){
+return;
+}
+
+if(operation.type==="Vente"){
+data.stock+=Number(operation.qty)||0;
+}
+
+if(operation.type==="Approvisionnement"){
+if(data.stock<(Number(operation.qty)||0)){
+alert("Suppression impossible : le stock actuel est insuffisant pour annuler cet approvisionnement.");
+return;
+}
+data.stock-=Number(operation.qty)||0;
+}
+
+data.operations=data.operations.filter(o=>o.id!==id);
+
+save();
+alert("Opération supprimée avec succès.");
+  }
 function makeReceipt(o){
 el("receiptContent").innerHTML=`
 <div style="font-family:Arial,sans-serif;color:#252525;max-width:650px;margin:auto;padding:25px;border:1px solid #ddd;background:white">
