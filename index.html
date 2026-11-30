@@ -39,6 +39,45 @@ footer{text-align:center;padding:25px;color:#68736f;font-size:12px}
 .hidden{display:none}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media print{body{background:white}header,nav,main>section:not(#receipt),.no-print,footer{display:none!important}#receipt{display:block!important}.card{box-shadow:none}}
+/* THEME SOMBRE */
+body.dark-theme{
+background:#151a19;
+color:#eeeeee;
+}
+body.dark-theme header{
+background:#0b2925;
+}
+body.dark-theme .card{
+background:#242c2a;
+color:#eeeeee;
+border-color:#3b4844;
+}
+body.dark-theme input,
+body.dark-theme select,
+body.dark-theme textarea{
+background:#303936;
+color:#ffffff;
+border-color:#59645f;
+}
+body.dark-theme nav{
+background:#202725;
+}
+body.dark-theme nav button{
+color:#ffffff;
+}
+body.dark-theme table{
+color:#eeeeee;
+}
+body.dark-theme th{
+background:#303936;
+}
+body.dark-theme td{
+border-color:#46514c;
+}
+body.dark-theme h2,
+body.dark-theme h3{
+color:#e2bd61;
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#123b35">
@@ -683,6 +722,56 @@ el("reports").insertAdjacentHTML("beforeend",`
 `);
 el("exportReport").onclick=exportReportPDF;
 }
+// PARAMETRES DU THEME
+if(!el("appTheme")){
+el("settings").insertAdjacentHTML("beforeend",`
+<div class="card">
+<h3>Apparence</h3>
+<label>Choisir le thème :</label>
+<select id="appTheme">
+<option value="light">Clair</option>
+<option value="dark">Sombre</option>
+</select>
+</div>
+`);
+}
+el("appTheme").value=data.settings.theme||"light";
+
+function applyTheme(theme){
+document.body.classList.toggle("dark-theme",theme==="dark");
+}
+
+applyTheme(data.settings.theme||"light");
+
+el("appTheme").onchange=()=>{
+data.settings.theme=el("appTheme").value;
+save();
+applyTheme(data.settings.theme);
+};
+
+// PARAMETRE DE LANGUE
+if(!el("appLanguage")){
+el("settings").insertAdjacentHTML("beforeend",`
+<div class="card">
+<h3>Langue de l'application</h3>
+<select id="appLanguage">
+<option value="fr">Français</option>
+<option value="en">English</option>
+<option value="sw">Kiswahili</option>
+<option value="ln">Lingála</option>
+</select>
+</div>
+`);
+}
+
+el("appLanguage").value=data.settings.language||"fr";
+
+el("appLanguage").onchange=()=>{
+data.settings.language=el("appLanguage").value;
+save();
+applyLanguage();
+alert("Langue enregistrée.");
+};
 loadSettings();refresh();applyLanguage();
 </script>
   <script>
