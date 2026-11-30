@@ -243,7 +243,7 @@ el("incomeStat").textContent=sales.map(o=>money(o.total,o.currency)).join(" + ")
 el("expenseStat").textContent=expenses.map(o=>money(o.total,o.currency)).join(" + ")||"0";
 el("depotInfo").textContent=data.settings.depot+" · Responsable : "+data.settings.manager+" · "+data.settings.phone;
 el("clientOptions").innerHTML=data.clients.map(c=>"<option value='"+escapeHtml(c.name)+"'>").join("");
-el("clientList").innerHTML=data.clients.map((c,i)=>"<p>"+escapeHtml(c.name)+" — "+escapeHtml(c.phone||"")+"</p>").join("")||"Aucun client enregistré.";
+el("clientList").innerHTML=data.clients.map((c,i)=>"<div class='card'><p><strong>"+escapeHtml(c.name)+"</strong> — "+escapeHtml(c.phone||"")+"</p><button onclick='deleteClient("+i+")'>Supprimer le client</button></div>").join("")||"Aucun client enregistré.";
 el("historyRows").innerHTML=data.operations.slice().reverse().map(o=>"<tr><td>"+dateText(o.time)+"</td><td>"+o.type+"</td><td>"+escapeHtml(o.detail||"")+"</td><td>"+(o.total!=null?money(o.total,o.currency):o.qty+" bidons")+"</td></tr>").join("");
 updateSaleTotal();
 let receiptSales=data.operations.filter(o=>o.type==="Vente").slice().reverse();
@@ -425,6 +425,42 @@ if(period==="day")return d;
 if(period==="week"){let day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d}
 d.setDate(1);return d;
 }
+// EXPORTATION DES RAPPORTS EN PDF
+function exportReportPDF(){
+const report=el("reportText");
+
+if(!report||!report.textContent.trim()){
+alert("Aucun rapport disponible à exporter.");
+return;
+}
+
+const content=report.innerHTML;
+const win=window.open("","_blank");
+
+if(!win){
+alert("Autorisez les fenêtres contextuelles pour exporter le rapport.");
+return;
+}
+
+win.document.write(`
+<html>
+<head>
+<title>Rapport - GESTION DE DÉPÔT</title>
+<style>
+body{font-family:Arial;padding:25px;color:#222}
+h1{text-align:center;color:#123b35}
+</style>
+</head>
+<body>
+<h1>GESTION DE DÉPÔT</h1>
+<h2>Rapport d'activité</h2>
+${content}
+</body>
+</html>
+`);
+win.document.close();
+win.onload=()=>win.print();
+}
 let reportText="";
 el("makeReport").onclick=()=>{
 let start=periodStart(el("reportPeriod").value),ops=data.operations.filter(o=>new Date(o.time)>=start);
@@ -520,7 +556,18 @@ btn.textContent="🔄 METTRE À JOUR";
 }
 };
 }
-loadSettings();refresh();
+// BOUTON EXPORTER LES RAPPORTS EN PDF
+if(!el("exportReport")){
+el("reports").insertAdjacentHTML("beforeend",`
+<div class="card">
+<h3>Exporter les rapports</h3>
+<p>Imprimez ou enregistrez vos rapports au format PDF.</p>
+<button id="exportReport">📄 EXPORTER EN PDF</button>
+</div>
+`);
+el("exportReport").onclick=exportReportPDF;
+}
+loadSettings();refresh();applyLanguage();
 </script>
   <script>
 if ("serviceWorker" in navigator) {
