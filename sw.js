@@ -1,4 +1,4 @@
-const CACHE_NAME = "gestion-depot-v2";
+const CACHE_NAME = "gestion-depot-v3";
 
 const FILES = [
   "./",
