@@ -717,10 +717,19 @@ win.document.close();
 win.onload=()=>win.print();
 }
 let reportText="";
+let reportText="";
+
 el("makeReport").onclick=()=>{
-let start=periodStart(el("reportPeriod").value),ops=data.operations.filter(o=>new Date(o.time)>=start);
-let sales=ops.filter(o=>o.type==="Vente"),expenses=ops.filter(o=>o.type==="Dépense"),supplies=ops.filter(o=>o.type==="Approvisionnement");
-let total=(arr,c)=>arr.filter(o=>o.currency===c).reduce((a,o)=>a+(o.total||0),0);
+let start=periodStart(el("reportPeriod").value);
+let ops=data.operations.filter(o=>new Date(o.time)>=start);
+
+let sales=ops.filter(o=>o.type==="Vente");
+let expenses=ops.filter(o=>o.type==="Dépense");
+let supplies=ops.filter(o=>o.type==="Approvisionnement");
+
+let total=(arr,c)=>arr.filter(o=>o.currency===c)
+.reduce((a,o)=>a+(o.total||0),0);
+
 reportText=`RAPPORT ${el("reportPeriod").value.toUpperCase()}
 ${data.settings.depot}
 Période depuis le ${start.toLocaleDateString("fr-FR")}
@@ -734,8 +743,14 @@ Dépenses USD : ${money(total(expenses,"USD"),"USD")}
 Approvisionnements : ${supplies.reduce((a,o)=>a+o.qty,0)} bidons
 Stock actuel : ${data.stock} bidons
 `;
-el("printReport").onclick=exportReportPDF;
-el("backup").onclick=()=>{
+
+el("reportResult").innerHTML=
+"<pre style='white-space:pre-wrap'>"+
+escapeHtml(reportText)+
+"</pre>";
+};
+
+el("printReport").onclick=exportReportPDF;el("backup").onclick=()=>{
 let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
 a.href=url;a.download="sauvegarde-gestion-depot.json";a.click();URL.revokeObjectURL(url);
 };
