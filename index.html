@@ -531,6 +531,7 @@ a.click();
 URL.revokeObjectURL(url);
   }
 // SUPPRESSION SECURISEE DES OPERATIONS
+
 function deleteOperation(id){
 const operation=data.operations.find(o=>o.id===id);
 
@@ -539,28 +540,44 @@ alert("Opération introuvable.");
 return;
 }
 
-if(!confirm(
-"Voulez-vous vraiment supprimer définitivement cette opération ?\n"+
-"Type : "+operation.type+"\n"+
-"Quantité : "+(operation.qty||0)+" bidons\n"+
-"Cette action est irréversible."
-)){
+let message="Voulez-vous supprimer définitivement cette opération ?";
+
+if(operation.type==="Dépense"){
+message="Voulez-vous supprimer définitivement cette dépense ?\n"+
+"Seule cette dépense sera supprimée.\n"+
+"Le stock et les approvisionnements ne seront pas modifiés.";
+}
+
+if(operation.type==="Vente"){
+message="Voulez-vous supprimer définitivement cette vente ?\n"+
+"Le stock sera rétabli de "+(Number(operation.qty)||0)+" bidon(s).";
+}
+
+if(operation.type==="Approvisionnement"){
+message="Voulez-vous supprimer définitivement cet approvisionnement ?\n"+
+"Selon la règle choisie, le stock sera remis à zéro.";
+}
+
+if(!confirm(message)){
 return;
 }
 
 if(operation.type==="Vente"){
-data.stock+=Number(operation.qty)||0;
+data.stock+=(Number(operation.qty)||0);
 }
 
 if(operation.type==="Approvisionnement"){
 data.stock=0;
 }
 
+// Une dépense ne modifie jamais le stock
 data.operations=data.operations.filter(o=>o.id!==id);
 
 save();
-alert("Opération supprimée définitivement. Stock actuel : "+data.stock+" bidon(s).");
+
+alert("Opération supprimée définitivement.");
 }
+
 function makeReceipt(o){
 el("receiptContent").innerHTML=`
 <div style="font-family:Arial,sans-serif;color:#252525;max-width:650px;margin:auto;padding:25px;border:1px solid #ddd;background:white">
