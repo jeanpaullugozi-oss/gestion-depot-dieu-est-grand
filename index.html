@@ -286,6 +286,27 @@ color:#ffffff;
 <input id="restoreFile" type="file" accept=".json,application/json">
 <button class="secondary" id="restore">Restaurer les données</button>
 </div>
+<div class="card">
+<h3>Ajustement manuel du stock</h3>
+
+<p>Stock actuel :
+<strong id="currentStockSetting">0 bidons</strong>
+</p>
+
+<label>Nouvelle quantité de stock</label>
+<input id="newStockValue" type="number" min="0" step="1" placeholder="Nouvelle quantité">
+
+<label>Motif de l'ajustement</label>
+<input id="stockAdjustmentReason" type="text" placeholder="Ex. Correction d'une erreur">
+
+<button class="primary" id="adjustStock">
+Enregistrer le nouvel ajustement
+</button>
+
+<p class="muted">
+Chaque ajustement sera enregistré dans l'historique.
+</p>
+</div>
 </section>
 
 <section id="about">
@@ -357,11 +378,56 @@ button.textContent=words[key];
 }
 const initial={
 settings:{depot:"Dépôt Dieu est grand",manager:"Bakinalo Étienne Prince",phone:"+234 0814504223",cdf:null,usd:null},
-stock:0,operations:[],clients:[]
-};
+stock:0,operations:[],clients:[],stockAdjustments:[]
 let data;
 try{data=JSON.parse(localStorage.getItem(KEY))||initial}catch(e){data=initial}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));refresh()}
+function adjustStock(){
+const newValue=Number(el("newStockValue").value);
+const reason=el("stockAdjustmentReason").value.trim();
+
+if(el("newStockValue").value===""||!Number.isInteger(newValue)||newValue<0){
+alert("Veuillez saisir une quantité entière valide.");
+return;
+}
+
+if(!reason){
+alert("Veuillez indiquer le motif de l'ajustement.");
+return;
+}
+
+const oldValue=Number(data.stock)||0;
+
+if(newValue===oldValue){
+alert("La nouvelle quantité est identique au stock actuel.");
+return;
+}
+
+if(!confirm("Confirmer l'ajustement du stock de "+oldValue+" à "+newValue+" bidons ?")){
+return;
+}
+
+if(!Array.isArray(data.stockAdjustments)){
+data.stockAdjustments=[];
+}
+
+data.stockAdjustments.push({
+id:"AJ-"+Date.now(),
+time:new Date().toISOString(),
+previous:oldValue,
+next:newValue,
+reason:reason
+});
+
+data.stock=newValue;
+
+save();
+
+el("newStockValue").value="";
+el("stockAdjustmentReason").value="";
+
+alert("Ajustement du stock enregistré avec succès.");
+        }
 function money(n,c){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(Number(n)||0)+" "+c}
 function dateText(t){return new Date(t).toLocaleString("fr-FR")}
 function today(t){return new Date(t).toDateString()===new Date().toDateString()}
@@ -375,6 +441,7 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
 function refresh(){
 el("headDepot").textContent=data.settings.depot;
 el("stockStat").textContent=data.stock+" bidons";
+el("currentStockSetting").textContent=data.stock+" bidons";
 let sales=data.operations.filter(o=>o.type==="Vente"&&today(o.time));
 let expenses=data.operations.filter(o=>o.type==="Dépense"&&today(o.time));
 // LISTE DES DEPENSES AVEC SUPPRESSION
@@ -412,12 +479,38 @@ el("salesList").innerHTML=data.operations
 "<button onclick='deleteOperation(\""+escapeHtml(o.id)+"\")'>Supprimer cette vente</button>"+
 "</div>").join("")||"<p>Aucune vente enregistrée.</p>";
 el("salesStat").textContent=sales.reduce((a,o)=>a+o.qty,0)+" bidons";
-el("incomeStat").textContent=sales.map(o=>money(o.total,o.currency)).join(" + ")||"0";
-el("expenseStat").textContent=expenses.map(o=>money(o.total,o.currency)).join(" + ")||"0";
-el("depotInfo").textContent=data.settings.depot+" · Responsable : "+data.settings.manager+" · "+data.settings.phone;
+const totalByCurrency=list=>{
+const totals={CDF:0,USD:0};
+list.forEach(o=>{
+const currency=o.currency||"CDF";
+if(currency==="CDF"||currency==="USD"){
+totals[currency]+=Number(o.total)||0;
+}
+});
+return Object.entries(totals)
+.filter(([currency,total])=>total>0)
+.map(([currency,total])=>money(total,currency))
+.join(" | ")||"0";
+};
+el("incomeStat").textContent=totalByCurrency(sales);
+el("expenseStat").textContent=totalByCurrency(expenses);
 el("clientOptions").innerHTML=data.clients.map(c=>"<option value='"+escapeHtml(c.name)+"'>").join("");
 el("clientList").innerHTML=data.clients.map((c,i)=>"<div class='card'><p><strong>"+escapeHtml(c.name)+"</strong> — "+escapeHtml(c.phone||"")+"</p><button onclick='deleteClient("+i+")'>Supprimer le client</button></div>").join("")||"Aucun client enregistré.";
-el("historyRows").innerHTML=data.operations.slice().reverse().map(o=>"<tr><td>"+dateText(o.time)+"</td><td>"+o.type+"</td><td>"+escapeHtml(o.detail||"")+"</td><td>"+(o.total!=null?money(o.total,o.currency):o.qty+" bidons")+"</td><td><button onclick='deleteOperation(\""+escapeHtml(o.id)+"\")'>Supprimer</button></td></tr>").join("");
+const historyEntries=[
+...data.operations.map(o=>({
+time:o.time,
+html:"<tr><td>"+dateText(o.time)+"</td><td>"+escapeHtml(o.type)+"</td><td>"+escapeHtml(o.detail||"")+"</td><td>"+(o.total!=null?money(o.total,o.currency):o.qty+" bidons")+"</td><td><button onclick='deleteOperation(\""+escapeHtml(o.id)+"\")'>Supprimer</button></td></tr>"
+})),
+...(data.stockAdjustments||[]).map(a=>({
+time:a.time,
+html:"<tr><td>"+dateText(a.time)+"</td><td>Ajustement du stock</td><td>"+escapeHtml(a.reason)+"</td><td>"+a.previous+" → "+a.next+" bidons</td><td>Trace conservée</td></tr>"
+}))
+];
+
+el("historyRows").innerHTML=historyEntries
+.sort((a,b)=>new Date(b.time)-new Date(a.time))
+.map(item=>item.html).join("");
+<td>"+dateText(o.time)+"</td><td>"+o.type+"</td><td>"+escapeHtml(o.detail||"")+"</td><td>"+(o.total!=null?money(o.total,o.currency):o.qty+" bidons")+"</td><td><button onclick='deleteOperation(\""+escapeHtml(o.id)+"\")'>Supprimer</button></td></tr>").join("");
 let receiptSales=data.operations.filter(o=>o.type==="Vente").slice().reverse();
 el("receiptList").innerHTML=receiptSales.map(o=>
 "<div class='card'>"+
@@ -653,7 +746,7 @@ el("addClient").onclick=()=>{
 let name=el("newClient").value.trim();if(!name)return alert("Saisissez le nom du client.");
 data.clients.push({name,phone:el("newPhone").value.trim()});save();el("newClient").value="";el("newPhone").value="";
 };
-
+el("adjustStock").onclick=adjustStock;
 el("saveSettings").onclick=()=>{
 data.settings={
 ...data.settings,
