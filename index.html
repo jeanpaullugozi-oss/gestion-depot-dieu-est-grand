@@ -717,8 +717,6 @@ win.document.close();
 win.onload=()=>win.print();
 }
 let reportText="";
-let reportText="";
-
 el("makeReport").onclick=()=>{
 let start=periodStart(el("reportPeriod").value);
 let ops=data.operations.filter(o=>new Date(o.time)>=start);
