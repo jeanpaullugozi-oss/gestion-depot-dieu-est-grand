@@ -379,8 +379,13 @@ button.textContent=words[key];
 const initial={
 settings:{depot:"Dépôt Dieu est grand",manager:"Bakinalo Étienne Prince",phone:"+234 0814504223",cdf:null,usd:null},
 stock:0,operations:[],clients:[],stockAdjustments:[]
+};
 let data;
 try{data=JSON.parse(localStorage.getItem(KEY))||initial}catch(e){data=initial}
+data.settings=data.settings||initial.settings;
+data.operations=Array.isArray(data.operations)?data.operations:[];
+data.clients=Array.isArray(data.clients)?data.clients:[];
+data.stockAdjustments=Array.isArray(data.stockAdjustments)?data.stockAdjustments:[];
 function save(){localStorage.setItem(KEY,JSON.stringify(data));refresh()}
 function adjustStock(){
 const newValue=Number(el("newStockValue").value);
@@ -432,6 +437,15 @@ function money(n,c){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:
 function dateText(t){return new Date(t).toLocaleString("fr-FR")}
 function today(t){return new Date(t).toDateString()===new Date().toDateString()}
 function el(id){return document.getElementById(id)}
+function loadSettings(){
+const settings=data.settings||{};
+el("setDepot").value=settings.depot||"";
+el("setManager").value=settings.manager||"";
+el("setPhone").value=settings.phone||"";
+el("setCdf").value=settings.cdf??"";
+el("setUsd").value=settings.usd??"";
+el("setRate").value=settings.rate??"";
+}
 function showPage(id){
 document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
 el(id).classList.add("active");
@@ -622,7 +636,15 @@ a.download="historique-gestion-depot.csv";
 a.click();
 URL.revokeObjectURL(url);
   }
+el("exportOperations").onclick=exportOperations;
 // SUPPRESSION SECURISEE DES OPERATIONS
+
+function deleteClient(index){
+if(!Number.isInteger(index)||index<0||index>=data.clients.length)return;
+if(!confirm("Supprimer ce client ?"))return;
+data.clients.splice(index,1);
+save();
+}
 
 function deleteOperation(id){
 const operation=data.operations.find(o=>o.id===id);
