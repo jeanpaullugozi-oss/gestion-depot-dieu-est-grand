@@ -677,8 +677,9 @@ if(period==="week"){let day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d
 d.setDate(1);return d;
 }
 // EXPORTATION DES RAPPORTS EN PDF
+
 function exportReportPDF(){
-const report=el("reportText");
+const report=el("reportResult");
 
 if(!report||!report.textContent.trim()){
 alert("Aucun rapport disponible à exporter.");
@@ -696,10 +697,13 @@ return;
 win.document.write(`
 <html>
 <head>
+<meta charset="UTF-8">
 <title>Rapport - GESTION DE DÉPÔT</title>
 <style>
 body{font-family:Arial;padding:25px;color:#222}
 h1{text-align:center;color:#123b35}
+h2,h3{color:#123b35}
+.card{border:1px solid #ddd;padding:12px;margin:12px 0}
 </style>
 </head>
 <body>
@@ -730,13 +734,7 @@ Dépenses USD : ${money(total(expenses,"USD"),"USD")}
 Approvisionnements : ${supplies.reduce((a,o)=>a+o.qty,0)} bidons
 Stock actuel : ${data.stock} bidons
 `;
-el("reportResult").innerHTML="<pre style='white-space:pre-wrap'>"+escapeHtml(reportText)+"</pre>";
-};
-el("printReport").onclick=()=>{
-if(!reportText)return alert("Affichez d'abord un rapport.");
-el("receiptContent").innerHTML="<pre style='white-space:pre-wrap'>"+escapeHtml(reportText)+"</pre>";
-showPage("receipt");window.print();
-};
+el("printReport").onclick=exportReportPDF;
 el("backup").onclick=()=>{
 let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
 a.href=url;a.download="sauvegarde-gestion-depot.json";a.click();URL.revokeObjectURL(url);
