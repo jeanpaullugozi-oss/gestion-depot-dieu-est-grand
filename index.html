@@ -851,6 +851,99 @@ save();
 applyLanguage();
 alert("Langue enregistrée.");
 };
+	
+// ACTUALISATION AUTOMATIQUE DES RAPPORTS
+function refreshDepotReport(){
+const period=el("reportPeriod").value;
+const now=new Date();
+let start=new Date(now);
+
+start.setHours(0,0,0,0);
+
+if(period==="week"){
+const day=(start.getDay()+6)%7;
+start.setDate(start.getDate()-day);
+}
+
+if(period==="month"){
+start.setDate(1);
+}
+
+const operations=data.operations.filter(o=>{
+const date=new Date(o.time);
+return !isNaN(date.getTime()) && date>=start && date<=now;
+});
+
+const sales=operations.filter(o=>o.type==="Vente");
+const supplies=operations.filter(o=>o.type==="Approvisionnement");
+const expenses=operations.filter(o=>o.type==="Dépense");
+
+const quantity=list=>list.reduce((sum,o)=>sum+(Number(o.qty)||0),0);
+
+function totals(list){
+const result={CDF:0,USD:0};
+list.forEach(o=>{
+const currency=o.currency||"CDF";
+if(currency==="CDF"||currency==="USD"){
+result[currency]+=Number(o.total)||0;
+}
+});
+return result;
+}
+
+const saleTotals=totals(sales);
+const supplyTotals=totals(supplies);
+const expenseTotals=totals(expenses);
+
+const formatTotals=result=>
+"CDF : "+money(result.CDF,"CDF")+
+" | USD : "+money(result.USD,"USD");
+
+const periodName={
+day:"Journalier",
+week:"Hebdomadaire",
+month:"Mensuel"
+};
+
+el("reportResult").innerHTML=
+"<div class='card'>"+
+"<h3>Rapport "+periodName[period]+"</h3>"+
+"<p>Date : "+dateText(now.toISOString())+"</p>"+
+"<hr>"+
+"<h3>Approvisionnements</h3>"+
+"<p>Nombre : "+supplies.length+"</p>"+
+"<p>Quantité : "+quantity(supplies)+" bidon(s)</p>"+
+"<p>Montants : "+formatTotals(supplyTotals)+"</p>"+
+"<hr>"+
+"<h3>Ventes</h3>"+
+"<p>Nombre : "+sales.length+"</p>"+
+"<p>Quantité vendue : "+quantity(sales)+" bidon(s)</p>"+
+"<p>Recettes : "+formatTotals(saleTotals)+"</p>"+
+"<hr>"+
+"<h3>Dépenses</h3>"+
+"<p>Nombre : "+expenses.length+"</p>"+
+"<p>Montants : "+formatTotals(expenseTotals)+"</p>"+
+"<hr>"+
+"<h3>Stock actuel</h3>"+
+"<p>"+data.stock+" bidon(s)</p>"+
+"<p>Opérations enregistrées : "+operations.length+"</p>"+
+"</div>";
+}
+
+// Actualisation au clic et au changement de période
+el("makeReport").onclick=refreshDepotReport;
+el("reportPeriod").addEventListener("change",refreshDepotReport);
+
+// Actualisation automatique après chaque enregistrement
+const previousRefreshForReport=refresh;
+refresh=function(){
+previousRefreshForReport();
+refreshDepotReport();
+};
+
+// Premier affichage
+refreshDepotReport();
+	
 loadSettings();refresh();applyLanguage();
 </script>
   <script>
