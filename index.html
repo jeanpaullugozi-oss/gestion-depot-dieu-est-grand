@@ -510,7 +510,6 @@ html:"<tr><td>"+dateText(a.time)+"</td><td>Ajustement du stock</td><td>"+escapeH
 el("historyRows").innerHTML=historyEntries
 .sort((a,b)=>new Date(b.time)-new Date(a.time))
 .map(item=>item.html).join("");
-<td>"+dateText(o.time)+"</td><td>"+o.type+"</td><td>"+escapeHtml(o.detail||"")+"</td><td>"+(o.total!=null?money(o.total,o.currency):o.qty+" bidons")+"</td><td><button onclick='deleteOperation(\""+escapeHtml(o.id)+"\")'>Supprimer</button></td></tr>").join("");
 let receiptSales=data.operations.filter(o=>o.type==="Vente").slice().reverse();
 el("receiptList").innerHTML=receiptSales.map(o=>
 "<div class='card'>"+
