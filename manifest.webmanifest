@@ -1,9 +1,9 @@
 {
-  "id": "./",
+  "id": "./?app=gestion-depot-v2",
   "name": "GESTION DE DÉPÔT",
   "short_name": "GESTION DÉPÔT",
   "description": "Application de gestion du dépôt Dieu est grand",
-  "start_url": "./",
+  "start_url": "./?v=20261201-icon",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -11,9 +11,15 @@
   "theme_color": "#123b35",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon-depot-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-depot-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
